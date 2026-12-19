@@ -18,7 +18,7 @@ import org.littletonrobotics.junction.Logger;
  * behaves like an Xbox controller.
  *
  * <ul>
- *   <li>Xbox / Logitech in X-mode (DS reports XInput): standard Xbox mapping
+ *   <li>Xbox / Logitech in X-mode / Razer Wolverine V3 (DS reports XInput): standard Xbox mapping
  *   <li>PS4 / PS5 (DS reports HID gamepad): Cross = A, Circle = B, Square = X, Triangle = Y
  *   <li>Logitech in D-mode (DS reports HID joystick): 2 = A, 3 = B, 1 = X, 4 = Y
  * </ul>
@@ -26,6 +26,13 @@ import org.littletonrobotics.junction.Logger;
  * Stick values use the same sign convention as {@code XboxController} (pushing up is negative Y),
  * so code written for the AdvantageKit template works unchanged. The type is re-checked every loop,
  * so unplugging and swapping controllers works without restarting code.
+ *
+ * <p>Razer Wolverine V3 (Tournament Edition / Pro): it is an Xbox-licensed XInput controller, so it
+ * uses the Xbox mapping with no extra setup. Its back paddles and extra M buttons are not separate
+ * buttons over XInput: they only send whatever standard button they are assigned to in the Razer
+ * Controller Setup app (e.g. paddle = B to reset heading). Keep the sticks on their default
+ * (linear) response curve and leave "trigger stops" off so the drive feel matches every other
+ * controller.
  */
 public class AutoController extends CommandGenericHID {
   /** Controller layouts we know how to map. */
@@ -50,9 +57,15 @@ public class AutoController extends CommandGenericHID {
     return Layout.XBOX;
   }
 
-  /** Call once per loop so the detected layout shows up in AdvantageScope. */
+  /**
+   * Call once per loop so the detected layout, the controller's name and the type the Driver
+   * Station reports show up in AdvantageScope (e.g. to confirm a Razer Wolverine was detected as
+   * XInput).
+   */
   public void logLayout(String key) {
     Logger.recordOutput(key, getLayout().name());
+    Logger.recordOutput(key + "Name", hid.getName());
+    Logger.recordOutput(key + "HIDType", hid.getType().name());
   }
 
   // Sticks (Xbox sign convention: right = +X, up = -Y)
