@@ -39,14 +39,21 @@ public class TunerConstants {
           .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
   // When using closed-loop control, the drive motor uses the control
   // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
+  //
+  // Singularity: these were characterized on our old Game Code, which uses CTRE's swerve API and
+  // measures drive velocity in motor-rotor rotations. The AdvantageKit template applies the gear
+  // ratio in the TalonFX (SensorToMechanismRatio), so its drive gains are per WHEEL rotation.
+  // kP, kV and kA must therefore be multiplied by the drive gear ratio (kS is in volts and stays
+  // the same). Without this the robot only reached ~1 m/s of its ~4.6 m/s top speed.
+  // Check: 12 V / kV = 12 / 0.845 = 14.2 wheel rot/s = 4.53 m/s, which matches kSpeedAt12Volts.
   public static final Slot0Configs driveGains =
       new Slot0Configs()
-          .withKP(0.115)
+          .withKP(0.115 * TunerConstants.kDriveGearRatio)
           .withKI(0)
           .withKD(0)
           .withKS(0.19896)
-          .withKV(0.12528)
-          .withKA(0.011662);
+          .withKV(0.12528 * TunerConstants.kDriveGearRatio)
+          .withKA(0.011662 * TunerConstants.kDriveGearRatio);
 
   // The closed-loop output type to use for the steer motors;
   // This affects the PID/FF gains for the steer motors
