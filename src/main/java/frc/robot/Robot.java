@@ -9,6 +9,7 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import java.io.File;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -44,8 +45,12 @@ public class Robot extends LoggedRobot {
     // Set up data receivers & replay source
     switch (Constants.currentMode) {
       case REAL:
-        // Running on a real robot, log to a USB stick ("/U/logs")
-        Logger.addDataReceiver(new WPILOGWriter());
+        // Running on a real robot, log to a USB stick ("/U/logs").
+        // Singularity: if no USB stick is plugged in, log to the roboRIO's own storage instead
+        // (download with AdvantageScope "File > Download Logs..." after setting the roboRIO log
+        // folder to /home/lvuser/logs in AdvantageScope's preferences).
+        Logger.addDataReceiver(
+            new WPILOGWriter(new File("/U").canWrite() ? "/U/logs" : "/home/lvuser/logs"));
         Logger.addDataReceiver(new NT4Publisher());
         break;
 
